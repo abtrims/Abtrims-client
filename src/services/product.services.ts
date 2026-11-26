@@ -195,12 +195,14 @@ export async function getProductById(id: string) {
 
 export async function getProductBySlug(slug: string) {
   try {
+    // Cached for a minute instead of hitting the backend on every visit.
+    // Product edits ("products") and new reviews ("reviews") clear it at once.
     const res = await fetch(`${BASE_API_URL}/products/slug/${slug}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["products", "reviews"] },
     });
 
     const result = await res.json();

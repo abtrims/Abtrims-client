@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import * as XLSX from "xlsx";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,7 +77,9 @@ const ExpenseTable = () => {
     setAppliedRange({});
   };
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
+    // Loaded only when needed, keeps the report page light
+    const XLSX = await import("xlsx");
     const rows = expenses.map((exp) => ({
       Category: exp.category?.name || "-",
       Name: exp.name,

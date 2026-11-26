@@ -1,6 +1,12 @@
 import DashboardNavbar from "@/components/modules/Dashboard/DashboardNavbar";
 import DashboardSidebar from "@/components/modules/Dashboard/DashboardSidebar";
 import React from "react";
+import { Metadata } from "next";
+
+// Admin and account pages never belong in search results
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const RootDashboardLayout = async ({
   children,

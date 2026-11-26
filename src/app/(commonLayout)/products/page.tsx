@@ -3,7 +3,9 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Explore Products | AB Trims",
-  description: "Find the best deals on electronics, fashion, and more at AB Trims.",
+  description: "Shop garment testing equipment, compliance tools and quality control instruments in Bangladesh at AB Trims.",
+  // Filtered views (?categoryId=, ?page=) all point back to the main list
+  alternates: { canonical: "/products" },
 };
 
 export default function ProductsPage() {
