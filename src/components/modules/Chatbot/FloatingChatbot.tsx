@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Phone,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { FaFacebookMessenger, FaWhatsapp } from "react-icons/fa";
@@ -82,6 +83,75 @@ function TypingIndicator() {
   );
 }
 
+// The bot may use **bold**, "- " lists and links. They are turned into React
+// elements here, so no HTML from the AI reply is ever put on the page.
+const INLINE_PATTERN =
+  /(\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:https?:\/\/|\/)[^\s)]+\)|https?:\/\/[^\s)]+|\/products[^\s),]*)/g;
+
+function renderInline(text: string, keyPrefix: string) {
+  return text.split(INLINE_PATTERN).map((part, i) => {
+    const key = `${keyPrefix}-${i}`;
+    if (!part) return null;
+
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={key} className="font-semibold text-slate-900">{part.slice(2, -2)}</strong>;
+    }
+
+    const markdownLink = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    const href = markdownLink ? markdownLink[2] : /^(https?:\/\/|\/products)/.test(part) ? part.replace(/[.]+$/, "") : null;
+    if (href) {
+      const label = markdownLink ? markdownLink[1] : href;
+      const className = "text-primary font-medium underline underline-offset-2 break-all hover:opacity-80";
+      return href.startsWith("/") ? (
+        <Link key={key} href={href} className={className}>{label}</Link>
+      ) : (
+        <a key={key} href={href} target="_blank" rel="noopener noreferrer" className={className}>{label}</a>
+      );
+    }
+
+    return part;
+  });
+}
+
+function FormattedMessage({ text }: { text: string }) {
+  const blocks: React.ReactNode[] = [];
+  let listItems: string[] = [];
+  let lastWasGap = true;
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    const listKey = `list-${blocks.length}`;
+    blocks.push(
+      <ul key={listKey} className="list-disc pl-4 space-y-1 my-1 marker:text-primary">
+        {listItems.map((item, i) => (
+          <li key={i}>{renderInline(item, `${listKey}-${i}`)}</li>
+        ))}
+      </ul>,
+    );
+    listItems = [];
+    lastWasGap = false;
+  };
+
+  text.split("\n").forEach((line, i) => {
+    const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
+    if (bullet) {
+      listItems.push(bullet[1]);
+      return;
+    }
+    flushList();
+    if (line.trim() === "") {
+      if (!lastWasGap) blocks.push(<div key={`gap-${i}`} className="h-2" />);
+      lastWasGap = true;
+    } else {
+      blocks.push(<p key={`p-${i}`}>{renderInline(line, `p-${i}`)}</p>);
+      lastWasGap = false;
+    }
+  });
+  flushList();
+
+  return <>{blocks}</>;
+}
+
 function MessageBubble({ message, onRetry }: { message: Message; onRetry?: (query: string) => void }) {
   const isUser = message.role === "user";
 
@@ -92,7 +162,7 @@ function MessageBubble({ message, onRetry }: { message: Message; onRetry?: (quer
       </div>
       <div className={`flex flex-col gap-1.5 max-w-[78%] ${isUser ? "items-end" : "items-start"}`}>
         <div className={`px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${isUser ? "bg-primary text-white rounded-2xl rounded-br-sm shadow-md" : "bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-sm shadow-sm"}`}>
-          {message.content}
+          {isUser ? message.content : <FormattedMessage text={message.content} />}
         </div>
         {message.isError && onRetry && message.queryToRetry && (
           <button onClick={() => onRetry(message.queryToRetry!)} className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium mt-1">
