@@ -55,6 +55,10 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+  // Google Search Console ownership check
+  verification: {
+    google: "yDATZn4R0xlH7nUQaY6HzQqSUfEOc2IDAH2lmjAYgto",
+  },
 };
 
 export default function RootLayout({

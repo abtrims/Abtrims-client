@@ -283,7 +283,6 @@ export default function FloatingChatbot() {
         id: `bot-${getNextId()}`,
         role: "bot",
         content: res.success ? res.data.answer : (res.message || "Something went wrong. Please try again."),
-        matchInfo: res.success && res.data.sources?.length > 0 ? `${res.data.sources.length} sources matched` : undefined,
         isError: !res.success,
         queryToRetry: !res.success ? text : undefined,
       };

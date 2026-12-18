@@ -13,8 +13,20 @@ import {
 import { FaTwitter, FaInstagram, FaFacebook, FaLinkedin } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { getSiteSettings } from "@/services/siteSetting.services";
 
 export default function ContactPage() {
+  // Same source as the footer: Admin > Site Settings
+  const { data: siteSettings } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => getSiteSettings().then((res) => res.data),
+    staleTime: 10 * 60 * 1000,
+  });
+  const contactPhone = siteSettings?.phone?.trim();
+  const contactEmail = siteSettings?.email?.trim();
+  const contactAddress = siteSettings?.address?.trim();
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("General Inquiry");
@@ -186,7 +198,11 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Call Support</p>
-                      <a href="tel:+8801700000000" className="font-black text-slate-800 dark:text-slate-100 text-lg hover:text-primary transition-colors">+880 1700-000000</a>
+                      {contactPhone ? (
+                        <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`} className="font-black text-slate-800 dark:text-slate-100 text-lg hover:text-primary transition-colors">{contactPhone}</a>
+                      ) : (
+                        <span className="font-black text-slate-400 text-lg">-</span>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-5 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm group hover:border-primary/30 transition-all">
@@ -195,7 +211,11 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Email Us</p>
-                      <a href="mailto:hello@abtrims.com" className="font-black text-slate-800 dark:text-slate-100 text-lg hover:text-primary transition-colors">hello@abtrims.com</a>
+                      {contactEmail ? (
+                        <a href={`mailto:${contactEmail}`} className="font-black text-slate-800 dark:text-slate-100 text-lg hover:text-primary transition-colors break-all">{contactEmail}</a>
+                      ) : (
+                        <span className="font-black text-slate-400 text-lg">-</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -208,7 +228,7 @@ export default function ContactPage() {
                 <div className="space-y-4 relative z-10">
                   <div className="flex gap-4">
                     <MapPin className="h-6 w-6 text-primary shrink-0" />
-                    <p className="text-slate-400 font-medium">123 Market Street, Suite 456<br />Tech Valley, Dhaka 1212</p>
+                    <p className="text-slate-400 font-medium whitespace-pre-line">{contactAddress || "-"}</p>
                   </div>
                   <div className="flex gap-4">
                     <Clock className="h-6 w-6 text-primary shrink-0" />

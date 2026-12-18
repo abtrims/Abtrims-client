@@ -56,6 +56,19 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  // www.abtrims.com.bd served the same pages as abtrims.com.bd, which search
+  // engines see as duplicate content; send every www request to the main domain
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.abtrims.com.bd" }],
+        destination: "https://abtrims.com.bd/:path*",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
